@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Search Donors - Blood Donation System</title>
+    <link rel="stylesheet" href="/style.css">
+    <style>
+        .search-container {
+            max-width: 1200px;
+            margin: 20px auto;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .search-form {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        label {
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #333;
+        }
+        
+        select, input {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        
+        .search-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary {
+            background: #e74c3c;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #c0392b;
+        }
+        
+        .btn-secondary {
+            background: #3498db;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background: #2980b9;
+        }
+        
+        .results-container {
+            margin-top: 30px;
+        }
+        
+        .donor-card {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 15px 0;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            transition: transform 0.2s ease;
+        }
+        
+        .donor-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        
+        .donor-photo {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: #ddd;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        
+        .donor-photo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .donor-info {
+            flex: 1;
+        }
+        
+        .donor-name {
+            font-size: 18px;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+        
+        .donor-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+            margin: 10px 0;
+        }
+        
+        .detail-item {
+            font-size: 14px;
+            color: #666;
+        }
+        
+        .blood-group {
+            background: #e74c3c;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-weight: bold;
+            display: inline-block;
+        }
+        
+        .donor-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .btn-request {
+            background: #27ae60;
+            color: white;
+            padding: 8px 16px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: background 0.3s ease;
+        }
+        
+        .btn-request:hover {
+            background: #229954;
+        }
+        
+        .btn-profile {
+            background: #34495e;
+            color: white;
+            padding: 8px 16px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: background 0.3s ease;
+        }
+        
+        .btn-profile:hover {
+            background: #2c3e50;
+        }
+        
+        .no-results {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+            font-size: 16px;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 40px;
+            font-size: 16px;
+            color: #666;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.4);
+        }
+        
+        .modal-content {
+            background-color: #fefefe;
+            margin: 5% auto;
+            padding: 20px;
+            border: none;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        
+        .close:hover {
+            color: black;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            margin-bottom: 15px;
+        }
+        
+        .emergency-note {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 5px;
+            padding: 15px;
+            margin: 20px 0;
+            color: #856404;
+        }
+        
+        .verified-badge {
+            background: #28a745;
+            color: white;
+            padding: 3px 8px;
+            border-radius: 10px;
+            font-size: 10px;
+            font-weight: bold;
+        }
+        
+        .unknown-blood-group {
+            background: #6c757d;
+            color: white;
+            padding: 3px 8px;
+            border-radius: 10px;
+            font-size: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="search-container">
+        <h2 style="text-align: center; color: #e74c3c; margin-bottom: 30px;">🩸 Find Blood Donors</h2>
+        
+        <form class="search-form" onsubmit="searchDonors(event)">
+            <div class="form-group">
+                <label for="bloodGroup">Blood Group Required *</label>
+                <select id="bloodGroup" name="bloodGroup" required>
+                    <option value="">Select Blood Group</option>
+                    <option value="A+">A+</option>
+                    <option value="A-">A-</option>
+                    <option value="B+">B+</option>
+                    <option value="B-">B-</option>
+                    <option value="AB+">AB+</option>
+                    <option value="AB-">AB-</option>
+                    <option value="O+">O+</option>
+                    <option value="O-">O-</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="city">City</label>
+                <input type="text" id="city" name="city" placeholder="Enter city name">
+            </div>
+            
+            <div class="form-group">
+                <label for="pincode">Pincode (for nearby search)</label>
+                <input type="text" id="pincode" name="pincode" placeholder="Enter pincode">
+            </div>
+            
+            <div class="form-group">
+                <label for="gender">Gender</label>
+                <select id="gender" name="gender">
+                    <option value="">Any</option>
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="address">Area/Address</label>
+                <input type="text" id="address" name="address" placeholder="Enter area or address">
+            </div>
+            
+            <div class="form-group">
+                <label for="willingOnly">Show only willing donors</label>
+                <select id="willingOnly" name="willingOnly">
+                    <option value="">All donors</option>
+                    <option value="true">Only willing donors</option>
+                </select>
+            </div>
+        </form>
+        
+        <div class="search-buttons">
+            <button type="submit" class="btn btn-primary" onclick="searchDonors(event)">
+                🔍 Search Donors
+            </button>
+            <button type="button" class="btn btn-secondary" onclick="searchNearby()">
+                📍 Find Nearby Donors
+            </button>
+            <button type="button" class="btn btn-secondary" onclick="showUnknownBloodGroup()">
+                ❓ Donors with Unknown Blood Group
+            </button>
+            <button type="button" class="btn btn-secondary" onclick="clearForm()">
+                🔄 Clear Search
+            </button>
+        </div>
+        
+        <div class="emergency-note">
+            <strong>Emergency Note:</strong> For critical emergencies, please contact local hospitals and blood banks directly. 
+            This system is for connecting donors and does not guarantee immediate availability.
+        </div>
+        
+        <div class="results-container">
+            <div id="loading" class="loading" style="display: none;">
+                Searching for donors... Please wait.
+            </div>
+            <div id="results"></div>
+        </div>
+    </div>
+
+    <!-- Blood Request Modal -->
+    <div id="requestModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal()">&times;</span>
+            <h3>Send Blood Request</h3>
+            <form id="requestForm" onsubmit="sendBloodRequest(event)">
+                <input type="hidden" id="donorId" name="donorId">
+                <input type="hidden" id="requestBloodGroup" name="bloodGroup">
+                
+                <label for="requesterName">Your Name *</label>
+                <input type="text" class="form-control" id="requesterName" name="requesterName" required>
+                
+                <label for="requesterPhone">Your Phone *</label>
+                <input type="tel" class="form-control" id="requesterPhone" name="requesterPhone" required>
+                
+                <label for="requesterEmail">Your Email *</label>
+                <input type="email" class="form-control" id="requesterEmail" name="requesterEmail" required>
+                
+                <label for="requesterAddress">Your Address *</label>
+                <textarea class="form-control" id="requesterAddress" name="requesterAddress" rows="3" required></textarea>
+                
+                <label for="urgency">Urgency Level *</label>
+                <select class="form-control" id="urgency" name="urgency" required>
+                    <option value="">Select urgency</option>
+                    <option value="LOW">Low - Within a week</option>
+                    <option value="MEDIUM">Medium - Within 2-3 days</option>
+                    <option value="HIGH">High - Within 24 hours</option>
+                    <option value="CRITICAL">Critical - Immediate</option>
+                </select>
+                
+                <label for="message">Message (Optional)</label>
+                <textarea class="form-control" id="message" name="message" rows="3" 
+                          placeholder="Additional details about the request..."></textarea>
+                
+                <div style="text-align: center; margin-top: 20px;">
+                    <button type="submit" class="btn btn-primary">Send Request</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let currentDonors = [];
+        
+        function searchDonors(event) {
+            if (event) {
+                event.preventDefault();
+            }
+            
+            const bloodGroup = document.getElementById('bloodGroup').value;
+            const city = document.getElementById('city').value;
+            const pincode = document.getElementById('pincode').value;
+            const gender = document.getElementById('gender').value;
+            const address = document.getElementById('address').value;
+            const willingOnly = document.getElementById('willingOnly').value;
+            
+            if (!bloodGroup) {
+                alert('Please select a blood group');
+                return;
+            }
+            
+            showLoading();
+            
+            let url = '/api/donors/search/enhanced?bloodGroup=' + encodeURIComponent(bloodGroup);
+            if (city) url += '&city=' + encodeURIComponent(city);
+            if (pincode) url += '&pincode=' + encodeURIComponent(pincode);
+            if (willingOnly) url += '&willingToDonate=' + willingOnly;
+            
+            fetch(url)
+                .then(response => response.json())
+                .then(data => {
+                    currentDonors = data;
+                    displayResults(data);
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    hideLoading();
+                    showError('Failed to search donors. Please try again.');
+                });
+        }
+        
+        function searchNearby() {
+            const bloodGroup = document.getElementById('bloodGroup').value;
+            const location = document.getElementById('city').value || document.getElementById('pincode').value;
+            
+            if (!bloodGroup) {
+                alert('Please select a blood group');
+                return;
+            }
+            
+            if (!location) {
+                alert('Please enter city or pincode for nearby search');
+                return;
+            }
+            
+            showLoading();
+            
+            fetch(`/api/donors/search/nearby?bloodGroup=${encodeURIComponent(bloodGroup)}&location=${encodeURIComponent(location)}`)
+                .then(response => response.json())
+                .then(data => {
+                    currentDonors = data;
+                    displayResults(data);
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    hideLoading();
+                    showError('Failed to search nearby donors. Please try again.');
+                });
+        }
+        
+        function showUnknownBloodGroup() {
+            showLoading();
+            
+            fetch('/api/donors/unknown-blood-group')
+                .then(response => response.json())
+                .then(data => {
+                    currentDonors = data;
+                    displayResults(data, true);
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    hideLoading();
+                    showError('Failed to fetch donors. Please try again.');
+                });
+        }
+        
+        function displayResults(donors, showUnknown = false) {
+            hideLoading();
+            const resultsDiv = document.getElementById('results');
+            
+            if (!donors || donors.length === 0) {
+                resultsDiv.innerHTML = '<div class="no-results">No donors found matching your criteria.</div>';
+                return;
+            }
+            
+            let html = `<h3>Found ${donors.length} donor(s)</h3>`;
+            
+            if (showUnknown) {
+                html += '<div class="emergency-note"><strong>Note:</strong> These donors have indicated they don\'t know their blood group. You can contact them to arrange blood group testing.</div>';
+            }
+            
+            donors.forEach(donor => {
+                html += createDonorCard(donor, showUnknown);
+            });
+            
+            resultsDiv.innerHTML = html;
+        }
+        
+        function createDonorCard(donor, showUnknown = false) {
+            const profilePhoto = donor.profilePhoto 
+                ? `<img src="data:image/jpeg;base64,${donor.profilePhoto}" alt="Profile">`
+                : '<span style="font-size: 24px; color: #999;">👤</span>';
+            
+            const bloodGroupDisplay = showUnknown || !donor.isBloodGroupKnown 
+                ? '<span class="unknown-blood-group">Unknown</span>'
+                : `<span class="blood-group">${donor.bloodGroup || 'Not specified'}</span>`;
+            
+            const verifiedBadge = donor.isVerified 
+                ? '<span class="verified-badge">✓ Verified</span>'
+                : '';
+            
+            const willingStatus = donor.willingToDonate 
+                ? '<span style="color: #28a745;">✓ Willing to donate</span>'
+                : '<span style="color: #dc3545;">Not available</span>';
+            
+            return `
+                <div class="donor-card">
+                    <div class="donor-photo">
+                        ${profilePhoto}
+                    </div>
+                    <div class="donor-info">
+                        <div class="donor-name">
+                            ${donor.name || 'Name not provided'} 
+                            ${verifiedBadge}
+                        </div>
+                        <div class="donor-details">
+                            <div class="detail-item">
+                                <strong>Blood Group:</strong> ${bloodGroupDisplay}
+                            </div>
+                            <div class="detail-item">
+                                <strong>Age:</strong> ${donor.age || 'Not specified'}
+                            </div>
+                            <div class="detail-item">
+                                <strong>Gender:</strong> ${donor.gender || 'Not specified'}
+                            </div>
+                            <div class="detail-item">
+                                <strong>City:</strong> ${donor.city || 'Not specified'}
+                            </div>
+                            
+                            <div class="detail-item">
+    <strong>Phone Number:</strong> ${donor.phoneNumber || donor.phone || donor.mobile || 'Not specified'}
+</div>
+
+                            <div class="detail-item">
+                                <strong>Address:</strong> ${donor.address || 'Not specified'}
+                            </div>
+                            <div class="detail-item">
+                                <strong>Status:</strong> ${willingStatus}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="donor-actions">
+                        
+                        
+                       
+                        ${donor.willingToDonate ? 
+                            `<button class="btn-request" onclick="openRequestModal(${donor.id}, '${donor.bloodGroup}', '${donor.name}')">
+                                📧 Send Request
+                            </button>` : ''}
+                    </div>
+                </div>
+           ` ;
+        }
+        
+        function openRequestModal(donorId, bloodGroup, donorName) {
+            document.getElementById('donorId').value = donorId;
+            document.getElementById('requestBloodGroup').value = bloodGroup;
+            document.getElementById('requestModal').style.display = 'block';
+        }
+        
+        function closeModal() {
+            document.getElementById('requestModal').style.display = 'none';
+            document.getElementById('requestForm').reset();
+        }
+        
+        function sendBloodRequest(event) {
+            event.preventDefault();
+            
+            const formData = new FormData(event.target);
+            const request = {
+                donor: { id: formData.get('donorId') },
+                bloodGroup: formData.get('bloodGroup'),
+                requesterEmail: formData.get('requesterEmail'),
+                requesterPhone: formData.get('requesterPhone'),
+                requesterAddress: formData.get('requesterAddress'),
+                urgency: formData.get('urgency'),
+                message: formData.get('message')
+            };
+            
+            fetch('/api/donors/send-request', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(request)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    alert('Blood request sent successfully! The donor will be notified via email.');
+                    closeModal();
+                } else {
+                    alert('Failed to send request: ' + data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Failed to send request. Please try again.');
+            });
+        }
+        
+        function viewProfile(donorId) {
+            // Redirect to profile page or open profile modal
+            window.open(`/profile/${donorId}`, '_blank');
+        }
+        
+        function clearForm() {
+            document.querySelector('.search-form').reset();
+            document.getElementById('results').innerHTML = '';
+        }
+        
+        function showLoading() {
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('results').innerHTML = '';
+        }
+        
+        function hideLoading() {
+            document.getElementById('loading').style.display = 'none';
+        }
+        
+        function showError(message) {
+            document.getElementById('results').innerHTML = `<div class="no-results" style="color: #e74c3c;">${message}</div>`;
+        }
+        
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('requestModal');
+            if (event.target === modal) {
+                closeModal();
+            }
+        }
+    </script>
+</body>
+</html>
+
+
+
+
+
+

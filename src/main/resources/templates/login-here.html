@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Blood Donation Registration</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    body, html {
+      height: 100%;
+      width: 100%;
+    }
+
+    .container {
+      display: flex;
+      height: 100vh;
+      width: 100%;
+    }
+
+    /* Left Image Section */
+    .left {
+      flex: 1;
+      background: url("page2.png") no-repeat center center;
+      background-size: cover;
+    }
+
+    /* Right Form Section */
+    .right {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(135deg, #ffcccc, #ffe6e6);
+    }
+
+    .form-container {
+      background: rgba(255, 255, 255, 0.9);
+      padding: 40px;
+      border-radius: 15px;
+      width: 350px;
+      box-shadow: 0 4px 25px rgba(0, 0, 0, 0.2);
+      text-align: center;
+    }
+
+    .form-container h2 {
+      color: #b30000;
+      margin-bottom: 20px;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px;
+      margin: 10px 0;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 15px;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      background-color: #b30000;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background-color: #ff4d4d;
+    }
+
+    .otp-section {
+      display: none;
+      margin-top: 15px;
+    }
+
+    .thankyou {
+      display: none;
+      color: #b30000;
+      font-size: 20px;
+      font-weight: bold;
+      margin-top: 20px;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .container {
+        flex-direction: column;
+      }
+
+      .left {
+        height: 40vh;
+      }
+
+      .right {
+        height: 60vh;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="left"></div>
+
+    <div class="right">
+      <div class="form-container">
+        <h2>Register</h2>
+        <form id="registerForm">
+          <input type="text" id="name" placeholder="Full Name" required>
+          <input type="text" id="phone" placeholder="Phone Number" required>
+          <button type="button" onclick="sendOtp()">Send OTP</button>
+        </form>
+
+        <!-- OTP Section -->
+        <div class="otp-section" id="otpSection">
+          <input type="text" id="otp" placeholder="Enter OTP">
+          <button onclick="verifyOtp()">Verify & Register</button>
+        </div>
+
+        <!-- Thank You Message -->
+        <div class="thankyou" id="thankyouMessage">
+          ❤ Thank You for Joining Us ❤
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let userPhone = "";
+    let userData = {};
+
+    // ✅ Step 1: Send OTP
+    function sendOtp() {
+      const name = document.getElementById("name").value.trim();
+      userPhone = document.getElementById("phone").value.trim();
+
+      if (name === "" || userPhone === "") {
+        alert("Please enter your name and phone number!");
+        return;
+      }
+
+      userData = { name, phone: userPhone };
+
+      fetch(`http://localhost:8080/api/users/send-otp?phone=${userPhone}`, {
+        method: "POST"
+      })
+      .then(res => {
+        if (!res.ok) throw new Error("Failed to send OTP");
+        return res.text();
+      })
+      .then(() => {
+        alert("✅ OTP sent to your mobile number!");
+        document.getElementById("otpSection").style.display = "block";
+      })
+      .catch(err => alert("Error sending OTP: " + err));
+    }
+
+    // ✅ Step 2: Verify OTP and Register
+    function verifyOtp() {
+      const otp = document.getElementById("otp").value.trim();
+      if (otp === "") {
+        alert("Please enter OTP!");
+        return;
+      }
+
+      fetch(`http://localhost:8080/api/users/verify-otp?phone=${userPhone}&otp=${otp}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(userData)
+      })
+      .then(res => {
+        if (!res.ok) throw new Error("Verification failed");
+        return res.text();
+      })
+      .then(response => {
+        if (response.toLowerCase().includes("successful")) {
+          document.getElementById("thankyouMessage").style.display = "block";
+          setTimeout(() => window.location.href = "dashboard", 2000);
+        } else {
+          alert("❌ Invalid OTP. Please try again!");
+        }
+      })
+      .catch(err => alert("Verification failed: " + err));
+    }
+  </script>
+</body>
+</html>

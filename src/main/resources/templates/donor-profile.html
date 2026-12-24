@@ -1,0 +1,628 @@
+<!-- <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Donor Profile - Blood Donation System</title>
+    <link rel="stylesheet" href="/style.css">
+    <style>
+        .profile-container {
+            max-width: 600px;
+            margin: 20px auto;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .profile-header {
+            text-align: center;
+            padding: 20px 0;
+            border-bottom: 2px solid #f0f0f0;
+            margin-bottom: 20px;
+        }
+        
+        .profile-avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 15px;
+            font-size: 40px;
+            color: white;
+        }
+        
+        .profile-name {
+            font-size: 24px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 5px;
+        }
+        
+        .profile-blood-group {
+            background-color: #dc3545;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: bold;
+            display: inline-block;
+        }
+        
+        .profile-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .detail-card {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #007bff;
+        }
+        
+        .detail-label {
+            font-size: 12px;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 5px;
+        }
+        
+        .detail-value {
+            font-size: 16px;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+            transition: all 0.3s;
+        }
+        
+        .btn-success {
+            background-color: #28a745;
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background-color: #1e7e34;
+            transform: translateY(-2px);
+        }
+        
+        .btn-secondary {
+            background-color: #6c757d;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background-color: #545b62;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+        
+        .error {
+            text-align: center;
+            padding: 40px;
+            color: #dc3545;
+            background: #f8d7da;
+            border-radius: 8px;
+        }
+
+        .contact-info {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .contact-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .contact-icon {
+            margin-right: 10px;
+            font-size: 18px;
+        }
+
+        @media (max-width: 600px) {
+            .profile-details {
+                grid-template-columns: 1fr;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="profile-container">
+        <div id="profileContent">
+            <div class="loading">🔄 Loading donor profile...</div>
+        </div>
+    </div>
+
+    <script>
+        function getUrlParameter(name) {
+            const urlParams = new URLSearchParams(window.location.search);
+            return urlParams.get(name);
+        }
+
+        function getDonorIdFromUrl() {
+            const pathParts = window.location.pathname.split('/');
+            return pathParts[pathParts.length - 1];
+        }
+
+        function loadDonorProfile() {
+            const donorId = getDonorIdFromUrl();
+            
+            if (!donorId) {
+                document.getElementById('profileContent').innerHTML = 
+                    '<div class="error">❌ Invalid donor ID</div>';
+                return;
+            }
+
+            fetch(`/api/donors/${donorId}`)
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('Donor not found');
+                    }
+                    return response.json();
+                })
+                .then(donor => displayProfile(donor))
+                .catch(error => {
+                    console.error('Error loading profile:', error);
+                    document.getElementById('profileContent').innerHTML = 
+                        '<div class="error">❌ Donor not found or error loading profile</div>';
+                });
+        }
+
+        function displayProfile(donor) {
+            const profileHtml = `
+                <div class="profile-header">
+                    <div class="profile-avatar">
+                        ${donor.name.charAt(0).toUpperCase()}
+                    </div>
+                    <div class="profile-name">${donor.name}</div>
+                    <div class="profile-blood-group">${donor.bloodGroup}</div>
+                </div>
+
+                <div class="contact-info">
+                    <h3 style="margin-top: 0;">📞 Contact Information</h3>
+                    <div class="contact-item">
+                        <span class="contact-icon">📱</span>
+                        <span>${donor.mobile}</span>
+                    </div>
+                    ${donor.email ? `
+                        <div class="contact-item">
+                            <span class="contact-icon">📧</span>
+                            <span>${donor.email}</span>
+                        </div>
+                    ` : ''}
+                </div>
+
+                <div class="profile-details">
+                    <div class="detail-card">
+                        <div class="detail-label">Gender</div>
+                        <div class="detail-value">${donor.gender}</div>
+                    </div>
+                    
+                    <div class="detail-card">
+                        <div class="detail-label">Age</div>
+                        <div class="detail-value">${donor.age} years</div>
+                    </div>
+                    
+                    <div class="detail-card">
+                        <div class="detail-label">City</div>
+                        <div class="detail-value">${donor.city}</div>
+                    </div>
+                    
+                    <div class="detail-card">
+                        <div class="detail-label">Blood Group</div>
+                        <div class="detail-value">${donor.bloodGroup}</div>
+                    </div>
+                </div>
+
+                <div class="detail-card" style="margin-bottom: 30px;">
+                    <div class="detail-label">Address</div>
+                    <div class="detail-value">${donor.address}</div>
+                </div>
+
+                <div class="action-buttons">
+                    <button class="btn btn-success" onclick="sendRequest(${donor.id}, '${donor.name}', '${donor.bloodGroup}')">
+                        📧 Send Blood Request
+                    </button>
+                    <button class="btn btn-secondary" onclick="window.history.back()">
+                        ← Back to Search
+                    </button>
+                </div>
+            `;
+
+            document.getElementById('profileContent').innerHTML = profileHtml;
+        }
+
+        function sendRequest(donorId, donorName, bloodGroup) {
+            const requesterName = prompt('Enter your name:');
+            if (!requesterName) return;
+            
+            const requesterPhone = prompt('Enter your phone number:');
+            if (!requesterPhone) return;
+
+            const currentUserId = 1; // This should come from session/authentication
+            
+            const requestData = {
+                senderId: currentUserId,
+                receiverId: donorId,
+                bloodGroup: bloodGroup,
+                status: 'Pending'
+            };
+            
+            fetch('/api/requests/send', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(requestData)
+            })
+            .then(response => response.json())
+            .then(result => {
+                alert(`✅ Blood request sent successfully to ${donorName}! They will be notified via email.`);
+            })
+            .catch(error => {
+                console.error('Request error:', error);
+                alert('❌ Error sending request. Please try again.');
+            });
+        }
+
+        // Load profile when page loads
+        document.addEventListener('DOMContentLoaded', loadDonorProfile);
+    </script>
+</body>
+</html> -->
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Donor Profile | Blood Donation System</title>
+
+    <style>
+        body {
+            font-family: "Poppins", sans-serif;
+            background: #f5f6fa;
+            margin: 0;
+            padding: 0;
+        }
+
+        .profile-container {
+            max-width: 800px;
+            background: #fff;
+            margin: 40px auto;
+            border-radius: 15px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            overflow: hidden;
+            padding: 30px;
+        }
+
+        .profile-header {
+            text-align: center;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 20px;
+        }
+
+        .profile-avatar {
+            width: 100px;
+            height: 100px;
+            background: #e74c3c;
+            color: white;
+            font-size: 36px;
+            font-weight: bold;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 10px;
+        }
+
+        .profile-name {
+            font-size: 26px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .profile-blood-group {
+            background: #ff4757;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            display: inline-block;
+            margin-top: 8px;
+            font-weight: 500;
+        }
+
+        h3 {
+            margin-top: 30px;
+            font-size: 20px;
+            color: #2f3542;
+            border-left: 5px solid #e74c3c;
+            padding-left: 10px;
+        }
+
+        .contact-info {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f9f9f9;
+            border-radius: 10px;
+        }
+
+        .contact-item {
+            display: flex;
+            align-items: center;
+            margin: 8px 0;
+            font-size: 16px;
+        }
+
+        .contact-icon {
+            margin-right: 10px;
+            font-size: 18px;
+        }
+
+        .profile-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        .detail-card {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 1px 5px rgba(0,0,0,0.05);
+        }
+
+        .detail-label {
+            color: #555;
+            font-weight: 500;
+            margin-bottom: 5px;
+        }
+
+        .detail-value {
+            font-size: 16px;
+            color: #000;
+        }
+
+        .action-buttons {
+            text-align: center;
+            margin-top: 30px;
+        }
+
+        .btn {
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 16px;
+            margin: 8px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .btn-success {
+            background: #27ae60;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #219150;
+        }
+
+        .btn-secondary {
+            background: #95a5a6;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #7f8c8d;
+        }
+
+        .error {
+            color: red;
+            text-align: center;
+            font-size: 18px;
+            margin-top: 30px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="profile-container">
+        <div id="profileContent">
+            <div style="text-align:center; padding:20px;">Loading donor profile...</div>
+        </div>
+    </div>
+
+    <script>
+        // ✅ STEP 1: Get donor ID either from URL or localStorage
+        function getDonorId() {
+            const pathParts = window.location.pathname.split('/');
+            const lastPart = pathParts[pathParts.length - 1];
+            if (lastPart && lastPart !== "profile") return lastPart;
+            
+            // if URL doesn't have ID, get from localStorage
+            return localStorage.getItem("loggedInDonorId");
+        }
+
+        // ✅ STEP 2: Load donor data from backend
+        function loadDonorProfile() {
+            const donorId = getDonorId();
+            
+            if (!donorId) {
+                document.getElementById('profileContent').innerHTML = 
+                    '<div class="error">❌ No donor found. Please login again.</div>';
+                return;
+            }
+
+            fetch(`/api/donors/${donorId}`)
+                .then(response => {
+                    if (!response.ok) throw new Error('Donor not found');
+                    return response.json();
+                })
+                .then(donor => displayProfile(donor))
+                .catch(error => {
+                    console.error('Error loading profile:', error);
+                    document.getElementById('profileContent').innerHTML =
+                        '<div class="error">❌ Donor not found or error loading profile</div>';
+                });
+        }
+
+        // ✅ STEP 3: Display the donor data beautifully
+        function displayProfile(donor) {
+            const profileHtml = `
+                <div class="profile-header">
+                    <div class="profile-avatar">${donor.name ? donor.name.charAt(0).toUpperCase() : "?"}</div>
+                    <div class="profile-name">${donor.name || "Name not provided"}</div>
+                    <div class="profile-blood-group">${donor.bloodGroup || "Unknown"}</div>
+                </div>
+
+                <div class="contact-info">
+                    <h3>📞 Contact Information</h3>
+                    <div class="contact-item">
+                        <span class="contact-icon">📱</span>
+                        <span>${donor.phoneNumber || donor.mobile || "Not Provided"}</span>
+                    </div>
+                    <div class="contact-item">
+                        <span class="contact-icon">📧</span>
+                        <span>${donor.email || "Not Provided"}</span>
+                    </div>
+                </div>
+
+                <div class="profile-details">
+                    <div class="detail-card">
+                        <div class="detail-label">Gender</div>
+                        <div class="detail-value">${donor.gender || "Not specified"}</div>
+                    </div>
+                    <div class="detail-card">
+                        <div class="detail-label">Age</div>
+                        <div class="detail-value">${donor.age ? donor.age + " years" : "Not specified"}</div>
+                    </div>
+                    <div class="detail-card">
+                        <div class="detail-label">City</div>
+                        <div class="detail-value">${donor.city || "Not specified"}</div>
+                    </div>
+                    <div class="detail-card">
+                        <div class="detail-label">Blood Group</div>
+                        <div class="detail-value">${donor.bloodGroup || "Not specified"}</div>
+                    </div>
+                </div>
+
+                <div class="detail-card" style="margin-top: 25px;">
+                    <div class="detail-label">Address</div>
+                    <div class="detail-value">${donor.address || "Not specified"}</div>
+                </div>
+
+                <div class="action-buttons">
+                    <button class="btn btn-success" onclick="sendRequest('${donor._id}', '${donor.name}', '${donor.bloodGroup}')">
+                        📧 Send Blood Request
+                    </button>
+                    <button class="btn btn-secondary" onclick="window.history.back()">
+                        ← Back to Search
+                    </button>
+                </div>
+            `;
+            document.getElementById('profileContent').innerHTML = profileHtml;
+        }
+
+        // ✅ STEP 4: Send blood request
+        function sendRequest(donorId, donorName, bloodGroup) {
+            const requesterName = prompt('Enter your name:');
+            if (!requesterName) return;
+            
+            const requesterPhone = prompt('Enter your phone number:');
+            if (!requesterPhone) return;
+
+            const currentUserId = localStorage.getItem("loggedInDonorId");
+
+            const requestData = {
+                senderId: currentUserId,
+                receiverId: donorId,
+                bloodGroup: bloodGroup,
+                status: 'Pending'
+            };
+            
+            fetch('/api/requests/send', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(requestData)
+            })
+            .then(res => res.json())
+            .then(() => {
+                alert(`✅ Blood request sent successfully to ${donorName}!`);
+            })
+            .catch(err => {
+                console.error('Error sending request:', err);
+                alert('❌ Error sending request. Please try again.');
+            });
+        }
+
+        // ✅ Load profile when page opens
+        document.addEventListener('DOMContentLoaded', loadDonorProfile);
+    </script>
+
+</body>
+</html>

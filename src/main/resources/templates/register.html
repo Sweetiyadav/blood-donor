@@ -1,0 +1,541 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blood Donation Registration</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body, html {
+            height: 100%;
+            width: 100%;
+            background: linear-gradient(135deg, #ffcccc, #ffe6e6);
+        }
+
+        .container {
+            display: flex;
+            min-height: 100vh;
+            width: 100%;
+        }
+
+        /* Left Image Section */
+        .left {
+            flex: 1;
+            background: url("page2.png") no-repeat center center;
+            background-size: cover;
+            min-height: 100vh;
+        }
+
+        /* Right Form Section */
+        .right {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .form-container {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 40px;
+            border-radius: 15px;
+            width: 100%;
+            max-width: 500px;
+            box-shadow: 0 4px 25px rgba(0, 0, 0, 0.2);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .form-title {
+            text-align: center;
+            color: #e74c3c;
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #e74c3c;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 10px 0;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: auto;
+            margin: 0;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 15px;
+            background: #e74c3c;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.3s ease;
+            margin-top: 20px;
+        }
+
+        .btn:hover {
+            background: #c0392b;
+        }
+
+        .btn:disabled {
+            background: #bdc3c7;
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            background: #3498db;
+        }
+
+        .btn-secondary:hover {
+            background: #2980b9;
+        }
+
+        .otp-container {
+            display: none;
+            text-align: center;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+
+        .otp-input {
+            width: 200px;
+            text-align: center;
+            font-size: 18px;
+            letter-spacing: 2px;
+            margin: 10px 0;
+        }
+
+        .success-message {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 15px 0;
+            display: none;
+        }
+
+        .error-message {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 15px 0;
+            display: none;
+        }
+
+        .info-message {
+            background: #d1ecf1;
+            border: 1px solid #bee5eb;
+            color: #0c5460;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 15px 0;
+        }
+
+        .blood-group-unknown {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 5px;
+            padding: 15px;
+            margin: 15px 0;
+            color: #856404;
+        }
+
+        .required {
+            color: #e74c3c;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+            }
+            
+            .left {
+                display: none;
+            }
+            
+            .right {
+                flex: none;
+            }
+            
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="left"></div>
+        <div class="right">
+            <div class="form-container">
+                <h2 class="form-title">🩸 Blood Donor Registration</h2>
+                
+                <div class="info-message">
+                    <strong>Join our life-saving community!</strong><br>
+                    Register as a blood donor and help save lives in your community.
+                </div>
+
+                <!-- Registration Form -->
+                <form id="registrationForm" style="display: block;">
+                    <div class="form-group">
+                        <label for="name">Full Name <span class="required">*</span></label>
+                        <input type="text" id="name" name="name" required placeholder="Enter your full name">
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="age">Age <span class="required">*</span></label>
+                            <input type="number" id="age" name="age" required min="18" max="65" placeholder="Age">
+                        </div>
+                        <div class="form-group">
+                            <label for="gender">Gender <span class="required">*</span></label>
+                            <select id="gender" name="gender" required>
+                                <option value="">Select Gender</option>
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="mobile">Mobile Number <span class="required">*</span></label>
+                            <input type="tel" id="mobile" name="mobile" required placeholder="10-digit mobile number" pattern="[0-9]{10}">
+                        </div>
+                        <div class="form-group">
+                            <label for="email">Email Address <span class="required">*</span></label>
+                            <input type="email" id="email" name="email" required placeholder="your.email@example.com">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="address">Address <span class="required">*</span></label>
+                        <textarea id="address" name="address" required rows="3" placeholder="Enter your complete address"></textarea>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="city">City <span class="required">*</span></label>
+                            <input type="text" id="city" name="city" required placeholder="Your city">
+                        </div>
+                        <div class="form-group">
+                            <label for="state">State <span class="required">*</span></label>
+                            <input type="text" id="state" name="state" required placeholder="Your state">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="pincode">Pincode <span class="required">*</span></label>
+                        <input type="text" id="pincode" name="pincode" required placeholder="6-digit pincode" pattern="[0-9]{6}">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="emergencyContact">Emergency Contact Number</label>
+                        <input type="tel" id="emergencyContact" name="emergencyContact" placeholder="Emergency contact number">
+                    </div>
+
+                    <!-- Blood Group Section -->
+                    <div class="form-group">
+                        <label>Do you know your blood group?</label>
+                        <div class="checkbox-group">
+                            <input type="radio" id="knowBloodGroup" name="bloodGroupKnown" value="true" checked onchange="toggleBloodGroup()">
+                            <label for="knowBloodGroup">Yes, I know my blood group</label>
+                        </div>
+                        <div class="checkbox-group">
+                            <input type="radio" id="dontKnowBloodGroup" name="bloodGroupKnown" value="false" onchange="toggleBloodGroup()">
+                            <label for="dontKnowBloodGroup">No, I don't know my blood group</label>
+                        </div>
+                    </div>
+
+                    <div id="bloodGroupSelection" class="form-group">
+                        <label for="bloodGroup">Blood Group <span class="required">*</span></label>
+                        <select id="bloodGroup" name="bloodGroup" required>
+                            <option value="">Select Blood Group</option>
+                            <option value="A+">A+</option>
+                            <option value="A-">A-</option>
+                            <option value="B+">B+</option>
+                            <option value="B-">B-</option>
+                            <option value="AB+">AB+</option>
+                            <option value="AB-">AB-</option>
+                            <option value="O+">O+</option>
+                            <option value="O-">O-</option>
+                        </select>
+                    </div>
+
+                    <div id="unknownBloodGroupInfo" class="blood-group-unknown" style="display: none;">
+                        <strong>Don't worry!</strong> We can help you find out your blood group. 
+                        You can still register and we'll connect you with facilities for blood group testing.
+                        You can also donate blood and find out your blood group during the process.
+                    </div>
+
+                    <div class="form-group">
+                        <label>Are you willing to donate blood?</label>
+                        <div class="checkbox-group">
+                            <input type="radio" id="willingYes" name="willingToDonate" value="true" checked>
+                            <label for="willingYes">Yes, I'm willing to donate</label>
+                        </div>
+                        <div class="checkbox-group">
+                            <input type="radio" id="willingNo" name="willingToDonate" value="false">
+                            <label for="willingNo">No, I just want to find donors</label>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="medicalHistory">Medical History (Optional)</label>
+                        <textarea id="medicalHistory" name="medicalHistory" rows="3" 
+                                placeholder="Any relevant medical history or medications..."></textarea>
+                    </div>
+
+                    <button type="submit" class="btn" id="registerBtn">
+                        📧 Register & Send OTP
+                    </button>
+                </form>
+
+                <!-- OTP Verification Form -->
+                <div id="otpForm" class="otp-container">
+                    <h3>📱 Verify Your Mobile Number</h3>
+                    <p>We've sent a 6-digit OTP to your mobile number.</p>
+                    <p>Please enter the OTP to complete your registration.</p>
+                    
+                    <input type="text" id="otpInput" class="otp-input" placeholder="Enter 6-digit OTP" maxlength="6">
+                    
+                    <div style="margin-top: 20px;">
+                        <button onclick="verifyOTP()" class="btn">✓ Verify OTP</button>
+                        <button onclick="resendOTP()" class="btn btn-secondary">🔄 Resend OTP</button>
+                    </div>
+                </div>
+
+                <div id="successMessage" class="success-message">
+                    🎉 Registration completed successfully! You can now search for donors and receive blood requests.
+                </div>
+
+                <div id="errorMessage" class="error-message"></div>
+
+                <div style="text-align: center; margin-top: 20px;">
+                    <p>Already registered? <a href="/login-here" style="color: #e74c3c;">Login here</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentMobileNumber = '';
+        
+        function toggleBloodGroup() {
+            const knowsBloodGroup = document.querySelector('input[name="bloodGroupKnown"]:checked').value === 'true';
+            const bloodGroupSelection = document.getElementById('bloodGroupSelection');
+            const unknownInfo = document.getElementById('unknownBloodGroupInfo');
+            const bloodGroupSelect = document.getElementById('bloodGroup');
+            
+            if (knowsBloodGroup) {
+                bloodGroupSelection.style.display = 'block';
+                unknownInfo.style.display = 'none';
+                bloodGroupSelect.required = true;
+            } else {
+                bloodGroupSelection.style.display = 'none';
+                unknownInfo.style.display = 'block';
+                bloodGroupSelect.required = false;
+                bloodGroupSelect.value = '';
+            }
+        }
+        
+        document.getElementById('registrationForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(e.target);
+            const knowsBloodGroup = formData.get('bloodGroupKnown') === 'true';
+            
+            const donorData = {
+                name: formData.get('name'),
+                age: parseInt(formData.get('age')),
+                gender: formData.get('gender'),
+                mobile: formData.get('mobile'),
+                email: formData.get('email'),
+                address: formData.get('address'),
+                city: formData.get('city'),
+                state: formData.get('state'),
+                pincode: formData.get('pincode'),
+                emergencyContact: formData.get('emergencyContact'),
+                bloodGroup: knowsBloodGroup ? formData.get('bloodGroup') : null,
+                isBloodGroupKnown: knowsBloodGroup,
+                willingToDonate: formData.get('willingToDonate') === 'true',
+                medicalHistory: formData.get('medicalHistory')
+            };
+            
+            // Validate required fields
+            if (!donorData.name || !donorData.mobile || !donorData.email || !donorData.address) {
+                showError('Please fill all required fields');
+                return;
+            }
+            
+            // Validate mobile number
+            if (!/^[0-9]{10}$/.test(donorData.mobile)) {
+                showError('Please enter a valid 10-digit mobile number');
+                return;
+            }
+            
+            // Validate blood group if known
+            if (knowsBloodGroup && !donorData.bloodGroup) {
+                showError('Please select your blood group');
+                return;
+            }
+            
+            currentMobileNumber = donorData.mobile;
+            registerDonor(donorData);
+        });
+        
+        function registerDonor(donorData) {
+            const registerBtn = document.getElementById('registerBtn');
+            registerBtn.disabled = true;
+            registerBtn.textContent = 'Registering...';
+            
+            fetch('/api/donors/register', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(donorData)
+            })
+            .then(response => response.json())
+            .then(data => {
+                registerBtn.disabled = false;
+                registerBtn.textContent = '📧 Register & Send OTP';
+                
+                if (data.status === 'success') {
+                    document.getElementById('registrationForm').style.display = 'none';
+                    document.getElementById('otpForm').style.display = 'block';
+                    hideError();
+                } else {
+                    showError(data.message || 'Registration failed. Please try again.');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                registerBtn.disabled = false;
+                registerBtn.textContent = '📧 Register & Send OTP';
+                showError('Network error. Please check your connection and try again.');
+            });
+        }
+        
+        function verifyOTP() {
+            const otp = document.getElementById('otpInput').value;
+            
+            if (!otp || otp.length !== 6) {
+                showError('Please enter a valid 6-digit OTP');
+                return;
+            }
+            
+            fetch('/api/donors/verify-otp', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    mobile: currentMobileNumber,
+                    otp: otp
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    document.getElementById('otpForm').style.display = 'none';
+                    document.getElementById('successMessage').style.display = 'block';
+                    hideError();
+                    
+                    // Redirect to dashboard after 3 seconds
+                    setTimeout(() => {
+                        window.location.href = '/dashboard';
+                    }, 3000);
+                } else {
+                    showError(data.message || 'OTP verification failed. Please try again.');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showError('Network error. Please check your connection and try again.');
+            });
+        }
+        
+        function resendOTP() {
+            if (!currentMobileNumber) {
+                showError('Please register first');
+                return;
+            }
+            
+            // Here you would call an API to resend OTP
+            // For now, just show a message
+            alert('OTP has been resent to your mobile number: ' + currentMobileNumber);
+        }
+        
+        function showError(message) {
+            const errorDiv = document.getElementById('errorMessage');
+            errorDiv.textContent = message;
+            errorDiv.style.display = 'block';
+        }
+        
+        function hideError() {
+            document.getElementById('errorMessage').style.display = 'none';
+        }
+        
+        // Initialize blood group toggle
+        toggleBloodGroup();
+    </script>
+</body>
+</html>
+
+
